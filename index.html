@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infografía Interactiva: Sanidad en la Trucha</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Roboto+Mono:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #1B4965;   
+            --secondary-color: #62B6CB; 
+            --accent-color: #CAE9FF;    
+            --bg-light: #F8FDFF;
+            --white: #FFFFFF;
+            --text-dark: #2C3E50;
+            --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- Header --- */
+        header {
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 5rem 1rem;
+            text-align: center;
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-weight: 800;
+            font-size: clamp(2rem, 6vw, 3rem);
+            letter-spacing: -1px;
+            margin-bottom: 1rem;
+        }
+
+        header p {
+            font-weight: 300;
+            max-width: 800px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* --- Grid Principal --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 2rem;
+        }
+
+        /* Tarjeta Holográfica (Holographic Card Style) */
+        .holographic-card {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 2.5rem 1.5rem;
+            position: relative;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(202, 233, 255, 0.5);
+            transition: var(--transition-smooth);
+            overflow: hidden;
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        }
+
+        /* Efecto de Brillo Holográfico */
+        .holographic-card::before {
+            content: '';
+            position: absolute;
+            top: -150%;
+            left: -150%;
+            width: 400%;
+            height: 400%;
+            background: linear-gradient(
+                45deg,
+                transparent 0%,
+                rgba(202, 233, 255, 0.4) 45%,
+                rgba(255, 255, 255, 0.8) 50%,
+                rgba(202, 233, 255, 0.4) 55%,
+                transparent 100%
+            );
+            transform: rotate(-45deg);
+            transition: 1s ease;
+            opacity: 0;
+            z-index: 1;
+        }
+
+        .holographic-card:hover {
+            transform: scale(1.03) translateY(-10px);
+            box-shadow: 0 20px 40px rgba(27, 73, 101, 0.12);
+        }
+
+        .holographic-card:hover::before {
+            top: -100%;
+            left: -100%;
+            opacity: 1;
+        }
+
+        .card-icon {
+            width: 90px;
+            height: 90px;
+            margin-bottom: 1.5rem;
+            transition: var(--transition-smooth);
+            z-index: 2;
+        }
+
+        .holographic-card:hover .card-icon {
+            transform: scale(0.8) translateY(-20px);
+            opacity: 0.5;
+        }
+
+        .card-title {
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            z-index: 2;
+        }
+
+        .card-preview-text {
+            font-size: 0.9rem;
+            color: var(--secondary-color);
+            font-weight: 600;
+            z-index: 2;
+        }
+
+        /* --- Sombra Interior / Overlay de Datos (#39 Inner Shadow Effect) --- */
+        .data-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--primary-color);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: var(--transition-smooth);
+            box-shadow: inset 0 0 60px rgba(0,0,0,0.8);
+            color: var(--white);
+            transform: translateY(100%);
+            z-index: 5;
+        }
+
+        .holographic-card:hover .data-overlay {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .stat-value {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 2.8rem;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        /* --- Estilos de Gráficos dentro de Cards --- */
+        .chart-container {
+            width: 100%;
+            height: 100px;
+            margin-top: 1rem;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        /* Mini Barras */
+        .mini-bar {
+            width: 20px;
+            background: var(--accent-color);
+            border-radius: 4px 4px 0 0;
+            transition: height 1s ease-out;
+        }
+
+        /* Mini Circular */
+        .mini-pie {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: conic-gradient(var(--accent-color) var(--p), rgba(255,255,255,0.1) 0);
+        }
+
+        /* Mini Línea */
+        .mini-line {
+            width: 100%;
+            height: 60px;
+            fill: none;
+            stroke: var(--accent-color);
+            stroke-width: 3;
+        }
+
+        /* Mini Boxplot */
+        .mini-boxplot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+        .mini-box {
+            width: 50px;
+            height: 30px;
+            border: 2px solid var(--accent-color);
+            background: rgba(202, 233, 255, 0.2);
+            position: relative;
+        }
+        .mini-box::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--accent-color);
+        }
+
+        .stat-context {
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            opacity: 0.8;
+            font-weight: 300;
+        }
+
+        /* --- Footer --- */
+        footer {
+            background: #EBF2F6;
+            margin-top: 5rem;
+            padding: 4rem 1rem;
+            text-align: center;
+            border-top: 1px solid var(--accent-color);
+        }
+
+        footer p {
+            font-size: 0.9rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Animación de entrada de barras */
+        .holographic-card:hover .mini-bar {
+            animation: growUp 0.8s ease-out forwards;
+        }
+
+        @keyframes growUp {
+            from { height: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            header { padding: 3rem 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <h1>Control Sanitario: Trucha 2024</h1>
+            <p>Monitoreo estratégico y bioseguridad: "De la calidad del agua a la seguridad alimentaria".</p>
+        </div>
+    </header>
+
+    <main class="container">
+        
+        <section class="stats-grid">
+            
+            <!-- Card 1: Gráfico de Barras -->
+            <article class="holographic-card">
+                <svg class="card-icon" viewBox="0 0 100 100">
+                    <path fill="#1B4965" d="M71.25,29.61c-.95-1.97-3.22-2.85-5.23-2.16-.39.07-.78.17-1.16.35l-10.67,5.17c-2.12,1.03-3.01,3.59-1.98,5.71s3.59,3.01,5.71,1.98l1.5-.73-4.53,10.44-16.86-6.6c-2.2-.86-4.67.22-5.53,2.42-.05.09-.11.17-.15.27l-8.83,20.33c-.94,2.16.05,4.68,2.22,5.62s4.68-.05,5.62-2.22l7.37-16.98,16.84,6.59c2.02.79,4.27-.08,5.29-1.93.17-.24.32-.49.44-.77l6.53-15.03.93,1.92c1.03,2.12,3.59,3.01,5.71,1.98s3.01-3.59,1.98-5.71l-5.17-10.67Z"/>
+                </svg>
+                <h3 class="card-title">Mortalidad IHN</h3>
+                <p class="card-preview-text">Brotes Virales 📊</p>
+                
+                <div class="data-overlay">
+                    <span class="stat-value">90%</span>
+                    <div class="chart-container">
+                        <div class="mini-bar" style="height: 40%"></div>
+                        <div class="mini-bar" style="height: 60%"></div>
+                        <div class="mini-bar" style="height: 90%"></div>
+                        <div class="mini-bar" style="height: 70%"></div>
+                    </div>
+                    <p class="stat-context">Mortalidad máxima en juveniles por necrosis hematopoyética infecciosa.</p>
+                </div>
+            </article>
+
+            <!-- Card 2: Gráfico Circular -->
+            <article class="holographic-card">
+                <svg class="card-icon" viewBox="0 0 100 100">
+                    <path fill="#1B4965" d="M28.89,22.73v52.6h42.21V22.73H28.89ZM69.2,73.43h-3.6v-26.09h-8.68v26.09h-2.5v-17.32h-8.68v17.32h-2.5v-35.59h-8.68v35.59h-3.77V24.63h38.41v48.8Z"/>
+                </svg>
+                <h3 class="card-title">Causa Infecciosa</h3>
+                <p class="card-preview-text">Mortalidad 2024 🥧</p>
+                
+                <div class="data-overlay">
+                    <span class="stat-value">46%</span>
+                    <div class="chart-container" style="align-items: center;">
+                        <div class="mini-pie" style="--p: 46%;"></div>
+                    </div>
+                    <p class="stat-context">De los reportes de mortalidad total se asocian a patógenos biológicos.</p>
+                </div>
+            </article>
+
+            <!-- Card 3: Histograma -->
+            <article class="holographic-card">
+                <svg class="card-icon" viewBox="0 0 100 100">
+                    <path fill="#1B4965" d="M56.28,61.64V22.61c0-3.46-2.82-6.28-6.28-6.28s-6.28,2.82-6.28,6.28v39.02c-3.98,2.26-6.42,6.43-6.42,11.03,0,7,5.7,12.7,12.7,12.7s12.7-5.7,12.7-12.7c0-4.6-2.44-8.77-6.42-11.03ZM50,83.16c-5.79,0-10.49-4.71-10.49-10.49,0-3.99,2.23-7.59,5.81-9.38l.61-.31V22.61c0-2.24,1.83-4.07,4.07-4.07s4.07,1.83,4.07,4.07v7.44h-5.01c-.85,0-1.54.69-1.54,1.64,0,.85.69,1.55,1.54,1.55h5.01v6.76h-3.1c-.85,0-1.54.69-1.54,1.64,0,.85.69,1.55,1.54,1.55h3.1v6.07h-1.6c-.85,0-1.54.69-1.54,1.64,0,.85.69,1.55,1.54,1.55h1.6v10.53l.61.31c3.59,1.79,5.81,5.39,5.81,9.38,0,5.79-4.71,10.49-10.49,10.49Z"/>
+                </svg>
+                <h3 class="card-title">Yodo en Ovas</h3>
+                <p class="card-preview-text">Desinfección 📉</p>
+                
+                <div class="data-overlay">
+                    <span class="stat-value">100 ppm</span>
+                    <div class="chart-container">
+                        <div class="mini-bar" style="height: 15%"></div>
+                        <div class="mini-bar" style="height: 35%"></div>
+                        <div class="mini-bar" style="height: 85%"></div>
+                        <div class="mini-bar" style="height: 45%"></div>
+                        <div class="mini-bar" style="height: 20%"></div>
+                    </div>
+                    <p class="stat-context">Concentración estándar para bioseguridad en el tratamiento de ovas.</p>
+                </div>
+            </article>
+
+            <!-- Card 4: Líneas -->
+            <article class="holographic-card">
+                <svg class="card-icon" viewBox="0 0 100 100">
+                    <circle class="st1" cx="50" cy="50" r="22" fill="none" stroke="#1B4965" stroke-width="4"/>
+                    <path fill="none" stroke="#1B4965" stroke-width="4" d="M50,32V50l12,8"/>
+                </svg>
+                <h3 class="card-title">Tiempo Sanitario</h3>
+                <p class="card-preview-text">Inmersión Optimizada 📈</p>
+                
+                <div class="data-overlay">
+                    <span class="stat-value">12.5 min</span>
+                    <div class="chart-container" style="align-items: center;">
+                        <svg class="mini-line" viewBox="0 0 100 50">
+                            <polyline points="0,45 25,30 50,40 75,10 100,20" />
+                        </svg>
+                    </div>
+                    <p class="stat-context">Rango óptimo (10-15 min) para la eficacia del desinfectante.</p>
+                </div>
+            </article>
+
+            <!-- Card 5: Dispersión -->
+            <article class="holographic-card">
+                <svg class="card-icon" viewBox="0 0 100 100">
+                    <path fill="#1B4965" d="M47.81,21.69c-2.59,9.2-6.15,15.67-8.98,19.94-3.16,4.77-6.11,7.84-6.87,13.51-.25,1.86-.85,6.93,2.22,11.83,3.05,4.87,8.5,7.58,13.63,7.7,1.11.03,4.14.06,7.4-1.69,3.7-1.99,5.41-5.04,6.02-6.18.31-.57,1.68-3.19,1.93-6.87.46-6.86-3.35-12.18-6.49-17.61-2.71-4.7-6.08-11.5-8.86-20.64Z"/>
+                </svg>
+                <h3 class="card-title">Rango Térmico</h3>
+                <p class="card-preview-text">Chilodonella 🔵</p>
+                
+                <div class="data-overlay">
+                    <span class="stat-value">5-10°C</span>
+                    <div class="chart-container" style="position:relative;">
+                        <div style="position:absolute; left:20%; top:60%; width:8px; height:8px; background:var(--accent-color); border-radius:50%;"></div>
+                        <div style="position:absolute; left:45%; top:40%; width:8px; height:8px; background:var(--accent-color); border-radius:50%;"></div>
+                        <div style="position:absolute; left:70%; top:20%; width:8px; height:8px; background:var(--accent-color); border-radius:50%;"></div>
+                    </div>
+                    <p class="stat-context">Temperatura crítica para la proliferación parasitaria masiva.</p>
+                </div>
+            </article>
+
+            <!-- Card 6: Boxplot -->
+            <article class="holographic-card">
+                <svg class="card-icon" viewBox="0 0 100 100">
+                    <path fill="#1B4965" d="M59.53,16.44c-18.83,12.52-29.1,28.19-25.51,38.81.87,2.56,3.15,6.5,7,8.9,1.12-.93,1.99-2.38,3.61-5.12,1.25-2.11,1.96-3.86,2.34-4.83,5.18-13,7.65-21.11,8.11-21,.81.2-7.33,25.57-12.75,32.44-.1.13-.21.27-.34.42-.15.3-.29.58-.46.9-3.2,5.83-6.27,8.3-6,10.66.16,1.41,1.07,2.01,1.07,2.01,0,0,.7.46,1.7.28,2.26-.42,5.05-5.42,7.6-10.04.76-1.38,1.38-2.58,1.89-3.63,5.1.16,9.84-2.33,12.28-4.34,8.82-7.26,8.94-25.7-.55-45.47Z"/>
+                </svg>
+                <h3 class="card-title">Umbral Letal</h3>
+                <p class="card-preview-text">Inactivación 📦</p>
+                
+                <div class="data-overlay">
+                    <span class="stat-value">>20°C</span>
+                    <div class="chart-container" style="align-items: center;">
+                        <div class="mini-boxplot">
+                            <div style="width:2px; height:15px; background:var(--accent-color);"></div>
+                            <div class="mini-box"></div>
+                            <div style="width:2px; height:15px; background:var(--accent-color);"></div>
+                        </div>
+                    </div>
+                    <p class="stat-context">Temperatura donde el ciclo de protozoos patógenos se interrumpe.</p>
+                </div>
+            </article>
+
+            <!-- Card 7: Barras (Comparativo) -->
+            <article class="holographic-card">
+                <svg class="card-icon" viewBox="0 0 100 100">
+                    <path fill="#1B4965" d="M30.34,23.52v51.03h39.31V23.52H30.34ZM67.89,72.78h-35.78V25.28h35.78v47.49Z"/>
+                    <path fill="#1B4965" d="M38.04,38.29c.1.02.2.03.3.03,1.39,0,2.78-1.88,4.69-6.32l-1.62-.7c-2.09,4.85-3.02,5.23-2.96,5.29,0,0-.26-.2-.5-1.28l-1.72.39c.23,1.01.67,2.38,1.82,2.6Z"/>
+                </svg>
+                <h3 class="card-title">Muestreo Bio</h3>
+                <p class="card-preview-text">Población Control 📊</p>
+                
+                <div class="data-overlay">
+                    <span class="stat-value">10%</span>
+                    <div class="chart-container">
+                        <div class="mini-bar" style="height: 20%"></div>
+                        <div class="mini-bar" style="height: 100%; background: white;"></div>
+                        <div class="mini-bar" style="height: 30%"></div>
+                    </div>
+                    <p class="stat-context">Porcentaje ideal de población para monitoreo sanitario-productivo.</p>
+                </div>
+            </article>
+
+            <!-- Card 8: Boxplot (Distribución de Pesos) -->
+            <article class="holographic-card">
+                <svg class="card-icon" viewBox="0 0 100 100">
+                    <path fill="#1B4965" d="M35.02,65.49c.45.17,1.41-1.84,3.57-2.32,1.51-.33,2.37.35,2.74-.02.43-.43-.07-2.04-3.92-7.02-2.53,7.15-2.82,9.19-2.39,9.35Z"/>
+                    <path fill="#1B4965" d="M30.83,38.77c-1,9.8,5.65,15.69,6.49,16.4,1.66-2.04,5.14-6.83,6.14-13.6,1.4-9.44-2.99-16.11-4.23-17.85-1.07.87-7.5,6.24-8.4,15.06Z"/>
+                </svg>
+                <h3 class="card-title">Peso Comercial</h3>
+                <p class="card-preview-text">Engorde Objetivo 📦</p>
+                
+                <div class="data-overlay">
+                    <span class="stat-value">330g</span>
+                    <div class="chart-container" style="align-items: center;">
+                        <div class="mini-boxplot">
+                            <div style="width:2px; height:10px; background:var(--accent-color);"></div>
+                            <div class="mini-box" style="width:70px;"></div>
+                            <div style="width:2px; height:10px; background:var(--accent-color);"></div>
+                        </div>
+                    </div>
+                    <p class="stat-context">Peso promedio objetivo para la cosecha comercial segura.</p>
+                </div>
+            </article>
+
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p><strong>Fuente:</strong> Rosales, M. (2024). Título del paper sobre Sanidad Acuícola. Revista de Investigación, 12(4), pp. 102-118. https://doi.org/10.xxxx/sanidad.2024</p>
+            <p><strong>Diseñado por:</strong> Marycielo Rosales</p>
+            <p style="margin-top: 1rem; font-size: 0.75rem; opacity: 0.6;">Visualización interactiva académica - Front-end Experimental</p>
+        </div>
+    </footer>
+
+    <script>
+        // Gestión de archivos externos y carga de datos
+        // Si los datos vinieran de un archivo externo (JSON/CSV):
+        /*
+        async function loadData() {
+            try {
+                const response = await fetch('/artifacts/trucha-app/public/data/stats.json');
+                const data = await response.json();
+                console.log("Datos cargados:", data);
+            } catch (e) {
+                console.warn("Usando datos locales por defecto.");
+            }
+        }
+        loadData();
+        */
+
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("Infografía lista. Interactúa con las tarjetas para ver los gráficos detallados.");
+        });
+    </script>
+</body>
+</html>
